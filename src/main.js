@@ -25,6 +25,8 @@ const els = {
   ref: $('sum-ref'),
   original: $('original-text'),
   lang: $('btn-lang'),
+  langLabel: $('lang-label'),
+  readLabel: $('read-label'),
   largeText: $('btn-large-text'),
   contrast: $('btn-contrast'),
   sampleBill: $('btn-sample-bill'),
@@ -62,8 +64,8 @@ function applyLang() {
   document.documentElement.lang = prefs.lang === 'zh' ? 'zh-CN' : 'en';
   applyStaticStrings(prefs.lang);
   // The toggle always names the language you would switch to.
-  els.lang.textContent = prefs.lang === 'zh' ? 'English' : '中文';
-  if (!els.read.disabled) els.read.textContent = t(prefs.lang, 'readAloud');
+  els.langLabel.textContent = prefs.lang === 'zh' ? 'English' : '中文';
+  if (!els.read.disabled) els.readLabel.textContent = t(prefs.lang, 'readAloud');
   // Re-render an existing result in the new language (extraction is
   // deterministic, so re-running it on the same text is safe).
   if (lastSummary && !els.result.hidden) {
@@ -288,7 +290,9 @@ function renderResult(raw, summary, { scroll }) {
       const a = document.createElement('a');
       a.className = 'tel-link';
       a.href = `tel:${phone.replace(/[^\d+]/g, '')}`;
-      a.textContent = `📞 ${phone}`;
+      a.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h4l1.5 5L8 10.5a12.5 12.5 0 0 0 5.5 5.5l2-2.5 5 1.5v4a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 3 5.7 2 2 0 0 1 5 3.5Z"/></svg>';
+      a.appendChild(document.createTextNode(phone));
       els.call.appendChild(a);
     });
   } else {
@@ -346,7 +350,7 @@ els.again.addEventListener('click', () => {
 // ---------- Read aloud (Web Speech API) ----------
 function setReadingUI(reading) {
   els.read.disabled = reading;
-  els.read.textContent = t(prefs.lang, reading ? 'reading' : 'readAloud');
+  els.readLabel.textContent = t(prefs.lang, reading ? 'reading' : 'readAloud');
   els.stopRead.disabled = !reading;
 }
 

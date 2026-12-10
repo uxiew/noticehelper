@@ -3,41 +3,68 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b6b57" />
     <title>NoticeHelper — Understand your letter</title>
     <meta name="description" content="NoticeHelper explains official letters in plain, big, friendly language. Free, private, works in your browser." />
   </head>
   <body>
     <header class="topbar">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true">✉️</span>
-        <div>
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
+        </span>
+        <div class="brand-text">
           <h1>NoticeHelper</h1>
-          <p class="tagline" data-i18n="tagline">We explain official letters in plain words.</p>
+          <p class="tagline" data-i18n="tagline">Official letters, in plain words.</p>
         </div>
       </div>
       <div class="display-controls" role="group" aria-label="Display options">
-        <button id="btn-lang" class="toggle-btn" type="button">中文</button>
-        <button id="btn-large-text" class="toggle-btn" aria-pressed="false" type="button" data-i18n="biggerText">🔠 Bigger text</button>
-        <button id="btn-contrast" class="toggle-btn" aria-pressed="false" type="button" data-i18n="highContrast">◐ High contrast</button>
+        <button id="btn-lang" class="pill-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19Z"/></svg>
+          <span id="lang-label">中文</span>
+        </button>
+        <button id="btn-large-text" class="pill-btn" aria-pressed="false" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 19 8 7l4.5 12"/><path d="M5.2 14.5h5.6"/><path d="M14.5 19l2.7-7 2.8 7"/><path d="M15.6 16h3.2"/></svg>
+          <span data-i18n="biggerText">Bigger text</span>
+        </button>
+        <button id="btn-contrast" class="pill-btn" aria-pressed="false" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 2.5a9.5 9.5 0 0 1 0 19Z" fill="currentColor" stroke="none"/></svg>
+          <span data-i18n="highContrast">High contrast</span>
+        </button>
       </div>
     </header>
 
     <main>
       <section class="card" aria-labelledby="step1-heading">
         <h2 id="step1-heading" tabindex="-1"><span class="step-num">1</span> <span data-i18n="step1Title">Show us your letter</span></h2>
-        <p class="privacy-line" data-i18n="privacyLine">🔒 Don’t worry — your letter never leaves this phone.</p>
+        <p class="privacy-line">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>
+          <span data-i18n="privacyLine">Don’t worry — your letter never leaves this phone.</span>
+        </p>
         <p class="hint" data-i18n="step1Hint">Pick one way — whichever is easiest for you:</p>
 
         <label class="photo-btn" id="photo-label">
           <input id="letter-photo" type="file" accept="image/*" />
-          <span data-i18n="photoBtn">📷 Take a photo, or choose one</span>
+          <span class="photo-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h2.2l1.6-2.5h8.4L17.8 8H20a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V9.5A1.5 1.5 0 0 1 4 8Z"/><circle cx="12" cy="13.5" r="3.6"/></svg>
+          </span>
+          <span class="photo-label-text" data-i18n="photoBtn">Take a photo, or choose one</span>
         </label>
         <div class="photo-tips">
           <p class="photo-tips-title" data-i18n="photoTipsTitle">For a clear photo:</p>
           <ul>
-            <li data-i18n="photoTip1">Lay the letter flat — get the whole page in</li>
-            <li data-i18n="photoTip2">Bright light, and no shadows on the page</li>
-            <li data-i18n="photoTip3">Hold steady until the words look sharp</li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>
+              <span data-i18n="photoTip1">Lay the letter flat — get the whole page in</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>
+              <span data-i18n="photoTip2">Bright light, and no shadows on the page</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>
+              <span data-i18n="photoTip3">Hold steady until the words look sharp</span>
+            </li>
           </ul>
         </div>
         <p id="ocr-status" class="status" role="status" aria-live="polite"></p>
@@ -45,16 +72,31 @@
         <div class="divider" aria-hidden="true"><span data-i18n="dividerOr">or</span></div>
 
         <label class="field-label" for="letter-text" data-i18n="pasteLabel">Paste or type the letter text here</label>
-        <textarea id="letter-text" rows="7" data-i18n-placeholder="pastePlaceholder" placeholder="Paste the words from your letter here…"></textarea>
+        <textarea id="letter-text" rows="5" data-i18n-placeholder="pastePlaceholder" placeholder="Paste the words from your letter here…"></textarea>
 
-        <button id="btn-explain" class="primary-btn" type="button" data-i18n="explainBtn">✅ Explain this letter</button>
+        <button id="btn-explain" class="primary-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3Z"/><path d="M19 15.5l.9 2.6 2.6.9-2.6.9L19 22.5l-.9-2.6-2.6-.9 2.6-.9L19 15.5Z"/></svg>
+          <span data-i18n="explainBtn">Explain this letter</span>
+        </button>
         <p id="input-message" class="message" role="alert"></p>
 
         <div class="sample-box">
           <p class="sample-label" data-i18n="sampleLabel">No letter handy? Try a sample:</p>
           <div class="sample-row">
-            <button id="btn-sample-bill" class="sample-btn" type="button" data-i18n="sampleBill">📄 Sample: Electricity bill</button>
-            <button id="btn-sample-hospital" class="sample-btn" type="button" data-i18n="sampleHospital">🏥 Sample: Hospital appointment</button>
+            <button id="btn-sample-bill" class="sample-btn" type="button">
+              <span class="sample-icon sample-icon-bill" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 4.5 13.5H11L9.5 21.5 19 10h-6.5L13 2.5Z"/></svg>
+              </span>
+              <span class="sample-text" data-i18n="sampleBill">Electricity bill</span>
+              <svg class="sample-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            </button>
+            <button id="btn-sample-hospital" class="sample-btn" type="button">
+              <span class="sample-icon sample-icon-hospital" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.3-9C1.4 8 3.4 4.9 6.8 4.9c2 0 3.9 1.1 5.2 3 1.3-1.9 3.2-3 5.2-3 3.4 0 5.4 3.1 4.1 6.6-1.8 4.4-9.3 9-9.3 9Z"/><path d="M4.5 12h4l1.8-3 2.7 5.5L15 12h4.5"/></svg>
+              </span>
+              <span class="sample-text" data-i18n="sampleHospital">Hospital appointment</span>
+              <svg class="sample-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            </button>
           </div>
         </div>
       </section>
@@ -63,40 +105,70 @@
         <h2 id="step2-heading" tabindex="-1"><span class="step-num">2</span> <span data-i18n="step2Title">Here is what it means</span></h2>
 
         <div class="read-row">
-          <button id="btn-read" class="primary-btn read-btn" type="button" data-i18n="readAloud">🔊 Read it aloud</button>
-          <button id="btn-stop-read" class="toggle-btn" type="button" disabled data-i18n="stop">⏹ Stop</button>
+          <button id="btn-read" class="primary-btn read-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5Z" fill="currentColor" stroke="none"/><path d="M15 9.5a4 4 0 0 1 0 5"/><path d="M17.8 7a7.5 7.5 0 0 1 0 10"/></svg>
+            <span id="read-label" data-i18n="readAloud">Read it aloud</span>
+          </button>
+          <button id="btn-stop-read" class="quiet-btn" type="button" disabled>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
+            <span data-i18n="stop">Stop</span>
+          </button>
         </div>
 
         <dl class="summary">
-          <div class="summary-row span-all">
-            <dt data-i18n="whatLabel">📬 What this letter is</dt>
+          <div class="summary-row span-all row-what">
+            <dt>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
+              <span data-i18n="whatLabel">What this letter is</span>
+            </dt>
             <dd id="sum-what">—</dd>
           </div>
           <div class="summary-row span-all hero hero-do">
-            <dt data-i18n="doLabel">✔️ What you must do</dt>
+            <dt>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m8 12.5 2.7 2.7L16.5 9"/></svg>
+              <span data-i18n="doLabel">What you must do</span>
+            </dt>
             <dd id="sum-do">—</dd>
           </div>
           <div class="summary-row span-all hero hero-when">
-            <dt data-i18n="whenLabel">📅 By when</dt>
+            <dt>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+              <span data-i18n="whenLabel">By when</span>
+            </dt>
             <dd id="sum-when">—</dd>
           </div>
           <div class="summary-row">
-            <dt data-i18n="moneyLabel">💰 How much</dt>
-            <dd id="sum-money">—</dd>
+            <dt>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5h.01M18 14.5h.01"/></svg>
+              <span data-i18n="moneyLabel">How much</span>
+            </dt>
+            <dd id="sum-money" class="dd-big">—</dd>
           </div>
           <div class="summary-row">
-            <dt data-i18n="callLabel">📞 Who to call</dt>
+            <dt>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h4l1.5 5L8 10.5a12.5 12.5 0 0 0 5.5 5.5l2-2.5 5 1.5v4a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 3 5.7 2 2 0 0 1 5 3.5Z"/></svg>
+              <span data-i18n="callLabel">Who to call</span>
+            </dt>
             <dd id="sum-call">—</dd>
           </div>
           <div class="summary-row span-all">
-            <dt data-i18n="refLabel">🔖 Reference number (quote this when you call)</dt>
+            <dt>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3.5 7 20.5M17 3.5l-2.5 17M4 8.5h17M3 15.5h17"/></svg>
+              <span data-i18n="refLabel">Reference number (quote this when you call)</span>
+            </dt>
             <dd id="sum-ref">—</dd>
           </div>
         </dl>
 
         <div class="result-actions">
-          <button id="btn-print" class="toggle-btn" type="button" data-i18n="printBtn">🖨️ Print this summary</button>
-          <button id="btn-again" class="toggle-btn" type="button" data-i18n="againBtn">✉️ Explain another letter</button>
+          <button id="btn-print" class="quiet-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3.5h10V8"/><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 13.5h10v7H7z"/></svg>
+            <span data-i18n="printBtn">Print this summary</span>
+          </button>
+          <button id="btn-again" class="quiet-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M21 3.5v5h-5"/></svg>
+            <span data-i18n="againBtn">Explain another letter</span>
+          </button>
         </div>
 
         <details class="original-box">
@@ -105,8 +177,11 @@
         </details>
       </section>
 
-      <section class="card privacy-note">
-        <h2 data-i18n="privacyTitle">🔒 Your letter stays private</h2>
+      <section class="privacy-note" aria-labelledby="privacy-heading">
+        <span class="privacy-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></svg>
+        </span>
+        <h2 id="privacy-heading" data-i18n="privacyTitle">Your letter stays private</h2>
         <p data-i18n-html="privacyBody">NoticeHelper works entirely inside your phone or computer. Your letter is <strong>never sent anywhere</strong> — there is no account, no sign-up, and no cost.</p>
       </section>
     </main>
