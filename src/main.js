@@ -1,5 +1,5 @@
 import './style.css';
-import { extractSummary, summaryToSpeech, zhActionSummary, formatZhDate } from './extract.js';
+import { extractSummary, summaryToSpeech, zhActionSummary, formatZhDate, splitAmounts } from './extract.js';
 import { SAMPLE_BILL, SAMPLE_HOSPITAL } from './samples.js';
 import { t, applyStaticStrings } from './i18n.js';
 
@@ -278,9 +278,26 @@ function renderResult(raw, summary, { scroll }) {
     els.when.textContent = t(prefs.lang, 'noDate');
   }
 
-  els.money.textContent = summary.money.length
-    ? summary.money.join(', ')
-    : t(prefs.lang, 'noMoney');
+  // The main payable amount stands alone and large; any other amounts
+  // (late fees etc.) go on a smaller secondary line, and zero balances
+  // are dropped — a flat list reads as if all of them must be paid.
+  els.money.innerHTML = '';
+  const { main: mainAmount, others: otherAmounts } = splitAmounts(summary);
+  if (mainAmount) {
+    const mainEl = document.createElement('span');
+    mainEl.textContent = mainAmount;
+    els.money.appendChild(mainEl);
+    if (otherAmounts.length) {
+      const othersEl = document.createElement('span');
+      othersEl.className = 'money-others';
+      othersEl.textContent = t(prefs.lang, 'otherMoney')(
+        otherAmounts.join(prefs.lang === 'zh' ? '、' : ', ')
+      );
+      els.money.appendChild(othersEl);
+    }
+  } else {
+    els.money.textContent = t(prefs.lang, 'noMoney');
+  }
 
   // Phone numbers are tap-to-call links — no copying digits by hand.
   els.call.innerHTML = '';

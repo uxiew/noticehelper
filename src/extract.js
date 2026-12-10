@@ -279,7 +279,11 @@ export function formatZhDate(value) {
   return parsed ? `${parsed.y}年${parsed.m}月${parsed.d}日` : null;
 }
 
-function pickAmount(summary) {
+function amountValue(value) {
+  return parseFloat(String(value).replace(/[^0-9.]/g, '')) || 0;
+}
+
+export function pickAmount(summary) {
   // Prefer an amount named in a "pay" sentence; otherwise the first
   // non-zero amount (letters often also mention S$0.00 balances/fees).
   for (const action of summary.actions || []) {
@@ -288,9 +292,27 @@ function pickAmount(summary) {
       if (found.length) return found[0];
     }
   }
-  return (summary.money || []).find(
-    (v) => parseFloat(v.replace(/[^0-9.]/g, '')) > 0
-  ) || (summary.money || [])[0] || null;
+  return (summary.money || []).find((v) => amountValue(v) > 0)
+    || (summary.money || [])[0] || null;
+}
+
+/**
+ * Split the letter's amounts for display: the main payable amount
+ * (same selection as the Chinese action summary) plus any other
+ * amounts worth a smaller secondary mention. Zero amounts (old
+ * balances, waived fees) and repeats of the main amount in another
+ * format are dropped — listing "S$86.40, S$0.00, S$5.00" as equals
+ * only confuses the reader about what to pay.
+ */
+export function splitAmounts(summary) {
+  const money = (summary && summary.money) || [];
+  if (!money.length) return { main: null, others: [] };
+  const main = pickAmount(summary);
+  const mainValue = amountValue(main);
+  const others = money.filter(
+    (v) => v !== main && amountValue(v) > 0 && amountValue(v) !== mainValue
+  );
+  return { main, others };
 }
 
 /**
@@ -361,7 +383,13 @@ export function summaryToSpeech(summary, lang = 'en') {
     if (summary.deadline) {
       parts.push(`重要的日期是 ${formatZhDate(summary.deadline) || summary.deadline}。`);
     }
-    if (summary.money.length) parts.push(`提到的钱：${summary.money.join('、')}。`);
+    const zhAmounts = splitAmounts(summary);
+    if (zhAmounts.main) {
+      parts.push(`提到的钱：${zhAmounts.main}。`);
+      if (zhAmounts.others.length) {
+        parts.push(`信里还有其他金额：${zhAmounts.others.join('、')}。`);
+      }
+    }
     if (summary.phones.length) parts.push(`可以打这个电话：${summary.phones.join('、')}。`);
     if (summary.references.length) parts.push(`你的参考号码是 ${summary.references.join('、')}，打电话时记得报这个号码。`);
     return parts.join(' ');
@@ -373,7 +401,13 @@ export function summaryToSpeech(summary, lang = 'en') {
     parts.push('We could not find a clear action in this letter. You may not need to do anything.');
   }
   if (summary.deadline) parts.push(`The important date is ${summary.deadline}.`);
-  if (summary.money.length) parts.push(`Money mentioned: ${summary.money.join(', ')}.`);
+  const amounts = splitAmounts(summary);
+  if (amounts.main) {
+    parts.push(`Money mentioned: ${amounts.main}.`);
+    if (amounts.others.length) {
+      parts.push(`Other amounts in the letter: ${amounts.others.join(', ')}.`);
+    }
+  }
   if (summary.phones.length) parts.push(`Phone number to call: ${summary.phones.join(', ')}.`);
   if (summary.references.length) parts.push(`Your reference number is ${summary.references.join(', ')}. Keep it handy when you call.`);
   return parts.join(' ');

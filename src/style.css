@@ -500,6 +500,15 @@ button:focus-visible, summary:focus-visible,
 
 .dd-big { font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 
+/* Secondary amounts under the main payable amount: present, but quiet. */
+.money-others {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.94rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
 /* Chinese mode: generated Chinese action sentence leads, the letter's
    own English words follow as a smaller quote. */
 .action-summary { margin: 0; }
