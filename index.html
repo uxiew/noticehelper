@@ -12,86 +12,107 @@
         <span class="brand-mark" aria-hidden="true">✉️</span>
         <div>
           <h1>NoticeHelper</h1>
-          <p class="tagline">We explain official letters in plain words.</p>
+          <p class="tagline" data-i18n="tagline">We explain official letters in plain words.</p>
         </div>
       </div>
       <div class="display-controls" role="group" aria-label="Display options">
-        <button id="btn-large-text" class="toggle-btn" aria-pressed="false" type="button">🔠 Bigger text</button>
-        <button id="btn-contrast" class="toggle-btn" aria-pressed="false" type="button">◐ High contrast</button>
+        <button id="btn-lang" class="toggle-btn" type="button">中文</button>
+        <button id="btn-large-text" class="toggle-btn" aria-pressed="false" type="button" data-i18n="biggerText">🔠 Bigger text</button>
+        <button id="btn-contrast" class="toggle-btn" aria-pressed="false" type="button" data-i18n="highContrast">◐ High contrast</button>
       </div>
     </header>
 
     <main>
       <section class="card" aria-labelledby="step1-heading">
-        <h2 id="step1-heading"><span class="step-num">1</span> Show us your letter</h2>
-        <p class="hint">Pick one way — whichever is easiest for you:</p>
+        <h2 id="step1-heading" tabindex="-1"><span class="step-num">1</span> <span data-i18n="step1Title">Show us your letter</span></h2>
+        <p class="privacy-line" data-i18n="privacyLine">🔒 Don’t worry — your letter never leaves this phone.</p>
+        <p class="hint" data-i18n="step1Hint">Pick one way — whichever is easiest for you:</p>
 
-        <div class="sample-row">
-          <p class="sample-label">No letter handy? Try a sample:</p>
-          <button id="btn-sample-bill" class="sample-btn" type="button">📄 Sample: Electricity bill</button>
-          <button id="btn-sample-hospital" class="sample-btn" type="button">🏥 Sample: Hospital appointment</button>
+        <label class="photo-btn" id="photo-label">
+          <input id="letter-photo" type="file" accept="image/*" />
+          <span data-i18n="photoBtn">📷 Take a photo, or choose one</span>
+        </label>
+        <div class="photo-tips">
+          <p class="photo-tips-title" data-i18n="photoTipsTitle">For a clear photo:</p>
+          <ul>
+            <li data-i18n="photoTip1">Lay the letter flat — get the whole page in</li>
+            <li data-i18n="photoTip2">Bright light, and no shadows on the page</li>
+            <li data-i18n="photoTip3">Hold steady until the words look sharp</li>
+          </ul>
         </div>
-
-        <label class="field-label" for="letter-photo">Take or upload a photo of the letter</label>
-        <input id="letter-photo" type="file" accept="image/*" />
         <p id="ocr-status" class="status" role="status" aria-live="polite"></p>
 
-        <label class="field-label" for="letter-text">…or paste / type the letter text here</label>
-        <textarea id="letter-text" rows="9" placeholder="Paste the words from your letter here…"></textarea>
+        <div class="divider" aria-hidden="true"><span data-i18n="dividerOr">or</span></div>
 
-        <button id="btn-explain" class="primary-btn" type="button">✅ Explain this letter</button>
+        <label class="field-label" for="letter-text" data-i18n="pasteLabel">Paste or type the letter text here</label>
+        <textarea id="letter-text" rows="7" data-i18n-placeholder="pastePlaceholder" placeholder="Paste the words from your letter here…"></textarea>
+
+        <button id="btn-explain" class="primary-btn" type="button" data-i18n="explainBtn">✅ Explain this letter</button>
         <p id="input-message" class="message" role="alert"></p>
+
+        <div class="sample-box">
+          <p class="sample-label" data-i18n="sampleLabel">No letter handy? Try a sample:</p>
+          <div class="sample-row">
+            <button id="btn-sample-bill" class="sample-btn" type="button" data-i18n="sampleBill">📄 Sample: Electricity bill</button>
+            <button id="btn-sample-hospital" class="sample-btn" type="button" data-i18n="sampleHospital">🏥 Sample: Hospital appointment</button>
+          </div>
+        </div>
       </section>
 
       <section id="result-section" class="card result" aria-labelledby="step2-heading" hidden>
-        <h2 id="step2-heading"><span class="step-num">2</span> Here is what it means</h2>
+        <h2 id="step2-heading" tabindex="-1"><span class="step-num">2</span> <span data-i18n="step2Title">Here is what it means</span></h2>
 
         <div class="read-row">
-          <button id="btn-read" class="primary-btn read-btn" type="button">🔊 Read it aloud</button>
-          <button id="btn-stop-read" class="toggle-btn" type="button" disabled>⏹ Stop</button>
+          <button id="btn-read" class="primary-btn read-btn" type="button" data-i18n="readAloud">🔊 Read it aloud</button>
+          <button id="btn-stop-read" class="toggle-btn" type="button" disabled data-i18n="stop">⏹ Stop</button>
         </div>
 
         <dl class="summary">
-          <div class="summary-row">
-            <dt>📬 What this letter is</dt>
+          <div class="summary-row span-all">
+            <dt data-i18n="whatLabel">📬 What this letter is</dt>
             <dd id="sum-what">—</dd>
           </div>
-          <div class="summary-row">
-            <dt>✔️ What you must do</dt>
+          <div class="summary-row span-all hero hero-do">
+            <dt data-i18n="doLabel">✔️ What you must do</dt>
             <dd id="sum-do">—</dd>
           </div>
-          <div class="summary-row">
-            <dt>📅 By when</dt>
+          <div class="summary-row span-all hero hero-when">
+            <dt data-i18n="whenLabel">📅 By when</dt>
             <dd id="sum-when">—</dd>
           </div>
           <div class="summary-row">
-            <dt>💰 How much</dt>
+            <dt data-i18n="moneyLabel">💰 How much</dt>
             <dd id="sum-money">—</dd>
           </div>
           <div class="summary-row">
-            <dt>📞 Who to call</dt>
+            <dt data-i18n="callLabel">📞 Who to call</dt>
             <dd id="sum-call">—</dd>
           </div>
-          <div class="summary-row">
-            <dt>🔖 Reference number</dt>
+          <div class="summary-row span-all">
+            <dt data-i18n="refLabel">🔖 Reference number (quote this when you call)</dt>
             <dd id="sum-ref">—</dd>
           </div>
         </dl>
 
+        <div class="result-actions">
+          <button id="btn-print" class="toggle-btn" type="button" data-i18n="printBtn">🖨️ Print this summary</button>
+          <button id="btn-again" class="toggle-btn" type="button" data-i18n="againBtn">✉️ Explain another letter</button>
+        </div>
+
         <details class="original-box">
-          <summary>See the letter text we used</summary>
+          <summary data-i18n="originalSummary">See the letter text we used</summary>
           <pre id="original-text"></pre>
         </details>
       </section>
 
       <section class="card privacy-note">
-        <h2>🔒 Your letter stays private</h2>
-        <p>NoticeHelper works entirely inside your phone or computer. Your letter is <strong>never sent anywhere</strong> — there is no account, no sign-up, and no cost.</p>
+        <h2 data-i18n="privacyTitle">🔒 Your letter stays private</h2>
+        <p data-i18n-html="privacyBody">NoticeHelper works entirely inside your phone or computer. Your letter is <strong>never sent anywhere</strong> — there is no account, no sign-up, and no cost.</p>
       </section>
     </main>
 
     <footer>
-      <p>NoticeHelper — built to help everyone understand official letters.</p>
+      <p data-i18n="footer">NoticeHelper — built to help everyone understand official letters.</p>
     </footer>
 
     <script type="module" src="/src/main.js"></script>

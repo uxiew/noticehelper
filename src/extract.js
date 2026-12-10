@@ -44,22 +44,27 @@ const DEADLINE_CUES = [
 const LETTER_TYPES = [
   {
     type: 'A bill you need to pay',
+    typeZh: '一张要付款的账单',
     keys: ['bill', 'invoice', 'amount due', 'outstanding balance', 'payment due', 'utility', 'electricity', 'water bill', 'gas bill', 'phone bill']
   },
   {
     type: 'A hospital or clinic appointment letter',
+    typeZh: '一封医院或诊所的预约信',
     keys: ['appointment', 'hospital', 'clinic', 'doctor', 'consultation', 'outpatient', 'medical']
   },
   {
     type: 'A government notice',
+    typeZh: '一封政府通知',
     keys: ['government', 'ministry', 'department of', 'municipal', 'council', 'tax', 'revenue', 'immigration', 'social security']
   },
   {
     type: 'A bank or insurance letter',
+    typeZh: '一封银行或保险的信',
     keys: ['bank', 'insurance', 'policy', 'premium', 'loan', 'mortgage', 'credit card']
   },
   {
     type: 'A letter from your housing provider',
+    typeZh: '一封住房方面的信',
     keys: ['rent', 'landlord', 'housing', 'tenancy', 'lease', 'estate']
   }
 ];
@@ -103,7 +108,7 @@ function splitSentences(text) {
   return segments;
 }
 
-function classifyLetter(text) {
+function classifyLetter(text, lang = 'en') {
   const lower = text.toLowerCase();
   let best = null;
   let bestScore = 0;
@@ -111,12 +116,17 @@ function classifyLetter(text) {
     const score = entry.keys.reduce((n, k) => n + (lower.includes(k) ? 1 : 0), 0);
     if (score > bestScore) {
       bestScore = score;
-      best = entry.type;
+      best = entry;
     }
   }
-  if (best) return best;
+  if (best) return lang === 'zh' ? best.typeZh : best.type;
   // Fall back to the first non-empty line as the sender/subject.
   const firstLine = text.split('\n').map((l) => l.trim()).find((l) => l.length > 3);
+  if (lang === 'zh') {
+    return firstLine
+      ? `一封信，开头写着：“${firstLine.slice(0, 80)}”`
+      : '一封官方信件';
+  }
   return firstLine
     ? `A letter that starts with: “${firstLine.slice(0, 80)}”`
     : 'An official letter';
@@ -184,7 +194,7 @@ function findReferences(text) {
  * Analyse letter text and return a plain-language summary object.
  * Returns null when the text is too short/garbled to say anything useful.
  */
-export function extractSummary(rawText) {
+export function extractSummary(rawText, lang = 'en') {
   const text = (rawText || '').replace(/\r\n/g, '\n').trim();
   const wordCount = text.split(/\s+/).filter(Boolean).length;
   if (text.length < 25 || wordCount < 5) return null;
@@ -198,7 +208,7 @@ export function extractSummary(rawText) {
   const deadline = findDeadline(text, uniqueDates);
 
   return {
-    what: classifyLetter(text),
+    what: classifyLetter(text, lang),
     actions,
     deadline,
     allDates: uniqueDates,
@@ -209,7 +219,20 @@ export function extractSummary(rawText) {
 }
 
 /** Build the exact plain-language text that is shown and read aloud. */
-export function summaryToSpeech(summary) {
+export function summaryToSpeech(summary, lang = 'en') {
+  if (lang === 'zh') {
+    const parts = [`这封信是：${summary.what}。`];
+    if (summary.actions.length) {
+      parts.push(`你要做的事：${summary.actions.join(' ')}`);
+    } else {
+      parts.push('我们没找到明确要做的事，你可能什么都不用做。');
+    }
+    if (summary.deadline) parts.push(`重要的日期是 ${summary.deadline}。`);
+    if (summary.money.length) parts.push(`提到的钱：${summary.money.join('、')}。`);
+    if (summary.phones.length) parts.push(`可以打这个电话：${summary.phones.join('、')}。`);
+    if (summary.references.length) parts.push(`你的参考号码是 ${summary.references.join('、')}，打电话时记得报这个号码。`);
+    return parts.join(' ');
+  }
   const parts = [`This letter is: ${summary.what}.`];
   if (summary.actions.length) {
     parts.push(`What you must do: ${summary.actions.join(' ')}`);

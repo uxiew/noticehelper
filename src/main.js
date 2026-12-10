@@ -1,16 +1,20 @@
 import './style.css';
 import { extractSummary, summaryToSpeech } from './extract.js';
 import { SAMPLE_BILL, SAMPLE_HOSPITAL } from './samples.js';
+import { t, applyStaticStrings } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
 
 const els = {
   text: $('letter-text'),
   photo: $('letter-photo'),
+  photoLabel: $('photo-label'),
   ocrStatus: $('ocr-status'),
   explain: $('btn-explain'),
   message: $('input-message'),
   result: $('result-section'),
+  resultHeading: $('step2-heading'),
+  step1Heading: $('step1-heading'),
   read: $('btn-read'),
   stopRead: $('btn-stop-read'),
   what: $('sum-what'),
@@ -20,33 +24,82 @@ const els = {
   call: $('sum-call'),
   ref: $('sum-ref'),
   original: $('original-text'),
+  lang: $('btn-lang'),
   largeText: $('btn-large-text'),
-  contrast: $('btn-contrast')
+  contrast: $('btn-contrast'),
+  sampleBill: $('btn-sample-bill'),
+  sampleHospital: $('btn-sample-hospital'),
+  print: $('btn-print'),
+  again: $('btn-again')
 };
 
 let currentSpeechText = '';
+let lastRaw = '';
+let lastSummary = null;
 
-// ---------- Display options ----------
+// ---------- Preferences (language, text size, contrast) ----------
+// Remembered on this device only, so the page opens the way the user
+// left it. Nothing leaves the phone.
+const prefs = { lang: 'en', largeText: false, contrast: false };
+try {
+  Object.assign(prefs, JSON.parse(localStorage.getItem('noticehelper-prefs') || '{}'));
+} catch { /* storage unavailable — defaults are fine */ }
+
+function savePrefs() {
+  try {
+    localStorage.setItem('noticehelper-prefs', JSON.stringify(prefs));
+  } catch { /* ignore */ }
+}
+
+function applyPrefs() {
+  document.documentElement.classList.toggle('large-text', prefs.largeText);
+  document.body.classList.toggle('high-contrast', prefs.contrast);
+  els.largeText.setAttribute('aria-pressed', String(prefs.largeText));
+  els.contrast.setAttribute('aria-pressed', String(prefs.contrast));
+}
+
+function applyLang() {
+  document.documentElement.lang = prefs.lang === 'zh' ? 'zh-CN' : 'en';
+  applyStaticStrings(prefs.lang);
+  // The toggle always names the language you would switch to.
+  els.lang.textContent = prefs.lang === 'zh' ? 'English' : '中文';
+  if (!els.read.disabled) els.read.textContent = t(prefs.lang, 'readAloud');
+  // Re-render an existing result in the new language (extraction is
+  // deterministic, so re-running it on the same text is safe).
+  if (lastSummary && !els.result.hidden) {
+    lastSummary = extractSummary(lastRaw, prefs.lang);
+    renderResult(lastRaw, lastSummary, { scroll: false });
+  }
+}
+
+els.lang.addEventListener('click', () => {
+  prefs.lang = prefs.lang === 'zh' ? 'en' : 'zh';
+  savePrefs();
+  stopReading();
+  applyLang();
+});
 els.largeText.addEventListener('click', () => {
-  const on = document.documentElement.classList.toggle('large-text');
-  els.largeText.setAttribute('aria-pressed', String(on));
+  prefs.largeText = !prefs.largeText;
+  savePrefs();
+  applyPrefs();
 });
 els.contrast.addEventListener('click', () => {
-  const on = document.body.classList.toggle('high-contrast');
-  els.contrast.setAttribute('aria-pressed', String(on));
+  prefs.contrast = !prefs.contrast;
+  savePrefs();
+  applyPrefs();
 });
 
 // ---------- Samples ----------
-$('btn-sample-bill').addEventListener('click', () => {
-  els.ocrStatus.textContent = '';
-  els.text.value = SAMPLE_BILL;
-  explain();
-});
-$('btn-sample-hospital').addEventListener('click', () => {
-  els.ocrStatus.textContent = '';
-  els.text.value = SAMPLE_HOSPITAL;
-  explain();
-});
+for (const [btn, sample] of [
+  [els.sampleBill, SAMPLE_BILL],
+  [els.sampleHospital, SAMPLE_HOSPITAL]
+]) {
+  btn.addEventListener('click', () => {
+    els.ocrStatus.textContent = '';
+    els.text.value = sample;
+    explain();
+  });
+}
 
 // ---------- OCR (photo of a letter) ----------
 // tesseract.js is loaded lazily so the paste-text path never depends on it.
@@ -85,16 +138,28 @@ if ('requestIdleCallback' in window) {
   window.addEventListener('load', () => setTimeout(prefetchOcrAssets, 1000));
 }
 
+// While a photo is being read, every other action is paused with a
+// visible pending state — no silent clicks, no confusing half-states.
+function setOcrBusy(busy) {
+  els.ocrStatus.classList.toggle('busy', busy);
+  els.photoLabel.classList.toggle('busy', busy);
+  els.photo.disabled = busy;
+  els.explain.disabled = busy;
+  els.sampleBill.disabled = busy;
+  els.sampleHospital.disabled = busy;
+}
+
 els.photo.addEventListener('change', async () => {
   const file = els.photo.files && els.photo.files[0];
   if (!file) {
     els.ocrStatus.textContent = '';
     return;
   }
+  setOcrBusy(true);
   els.ocrStatus.textContent =
     !ocrUsedBefore && !ocrPrefetchDone
-      ? 'Reading your photo… The first photo takes longer while the reading engine downloads. Please keep this page open and wait — on a slow connection this can take a few minutes.'
-      : 'Reading your photo… this can take up to a minute. Please wait.';
+      ? t(prefs.lang, 'ocrReadingFirst')
+      : t(prefs.lang, 'ocrReading');
   ocrUsedBefore = true;
   try {
     const { createWorker } = await import('tesseract.js');
@@ -112,17 +177,18 @@ els.photo.addEventListener('change', async () => {
     await worker.terminate();
     const text = (data.text || '').trim();
     if (text.length < 10) {
-      els.ocrStatus.textContent =
-        'We could not read that photo clearly. Please try a clearer photo in good light, or paste the letter text instead.';
+      els.ocrStatus.textContent = t(prefs.lang, 'ocrUnreadable');
       return;
     }
     els.text.value = text;
-    els.ocrStatus.textContent = 'Photo read. Check the text below, then tap “Explain this letter”.';
+    els.ocrStatus.textContent = t(prefs.lang, 'ocrDone');
     explain();
   } catch (err) {
     console.error('OCR failed:', err);
-    els.ocrStatus.textContent =
-      'Sorry — reading the photo did not work on this device. Please paste or type the letter text instead; that always works.';
+    els.ocrStatus.textContent = t(prefs.lang, 'ocrFailed');
+  } finally {
+    setOcrBusy(false);
+    els.photo.value = ''; // allow choosing the same photo again
   }
 });
 
@@ -132,17 +198,29 @@ els.explain.addEventListener('click', explain);
 function explain() {
   stopReading();
   const raw = els.text.value;
-  const summary = extractSummary(raw);
 
-  if (!summary) {
+  if (!raw.trim()) {
     els.result.hidden = true;
-    els.message.textContent =
-      'Hmm, we could not understand that. Please paste the words from the letter (a few lines is enough), or try one of the samples above.';
+    els.message.textContent = t(prefs.lang, 'emptyInput');
     els.text.focus();
     return;
   }
-  els.message.textContent = '';
 
+  const summary = extractSummary(raw, prefs.lang);
+  if (!summary) {
+    els.result.hidden = true;
+    els.message.textContent = t(prefs.lang, 'garbledInput');
+    els.text.focus();
+    return;
+  }
+
+  els.message.textContent = '';
+  lastRaw = raw;
+  lastSummary = summary;
+  renderResult(raw, summary, { scroll: true });
+}
+
+function renderResult(raw, summary, { scroll }) {
   els.what.textContent = summary.what;
 
   if (summary.actions.length) {
@@ -155,56 +233,120 @@ function explain() {
     }
     els.do.appendChild(ul);
   } else {
-    els.do.textContent =
-      'No clear action found. This letter may be for information only — but if you are worried, call the number on the letter and ask.';
+    els.do.textContent = t(prefs.lang, 'noAction');
   }
 
   if (summary.deadline) {
     const extra =
       summary.allDates.length > 1
-        ? ` (other dates in the letter: ${summary.allDates.filter((d) => d !== summary.deadline).join(', ')})`
+        ? t(prefs.lang, 'otherDates')(
+            summary.allDates.filter((d) => d !== summary.deadline).join(', ')
+          )
         : '';
     els.when.textContent = summary.deadline + extra;
   } else {
-    els.when.textContent = 'No date found in this letter.';
+    els.when.textContent = t(prefs.lang, 'noDate');
   }
 
   els.money.textContent = summary.money.length
     ? summary.money.join(', ')
-    : 'No money amount found in this letter.';
+    : t(prefs.lang, 'noMoney');
 
-  els.call.textContent = summary.phones.length
-    ? summary.phones.join(', ')
-    : 'No phone number found in this letter. Look for one on the letter itself.';
+  // Phone numbers are tap-to-call links — no copying digits by hand.
+  els.call.innerHTML = '';
+  if (summary.phones.length) {
+    summary.phones.forEach((phone, i) => {
+      if (i > 0) els.call.appendChild(document.createTextNode(' · '));
+      const a = document.createElement('a');
+      a.className = 'tel-link';
+      a.href = `tel:${phone.replace(/[^\d+]/g, '')}`;
+      a.textContent = `📞 ${phone}`;
+      els.call.appendChild(a);
+    });
+  } else {
+    els.call.textContent = t(prefs.lang, 'noPhone');
+  }
 
-  els.ref.textContent = summary.references.length
-    ? summary.references.join(', ')
-    : 'No reference number found.';
+  // Reference numbers get a copy button, with visible confirmation.
+  els.ref.innerHTML = '';
+  if (summary.references.length) {
+    const span = document.createElement('span');
+    span.textContent = summary.references.join(', ');
+    els.ref.appendChild(span);
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'copy-btn';
+    copyBtn.textContent = t(prefs.lang, 'copy');
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(summary.references.join(', '));
+        copyBtn.textContent = t(prefs.lang, 'copied');
+        setTimeout(() => (copyBtn.textContent = t(prefs.lang, 'copy')), 2000);
+      } catch { /* clipboard unavailable — the number is on screen to read */ }
+    });
+    els.ref.appendChild(copyBtn);
+  } else {
+    els.ref.textContent = t(prefs.lang, 'noRef');
+  }
 
   els.original.textContent = raw.trim();
-  currentSpeechText = summaryToSpeech(summary);
+  currentSpeechText = summaryToSpeech(summary, prefs.lang);
 
   els.result.hidden = false;
-  els.result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (scroll) {
+    els.result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    els.resultHeading.focus({ preventScroll: true });
+  }
 }
 
+// ---------- Print / start again ----------
+els.print.addEventListener('click', () => window.print());
+
+els.again.addEventListener('click', () => {
+  stopReading();
+  els.text.value = '';
+  els.photo.value = '';
+  els.ocrStatus.textContent = '';
+  els.message.textContent = '';
+  els.result.hidden = true;
+  lastRaw = '';
+  lastSummary = null;
+  els.step1Heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  els.step1Heading.focus({ preventScroll: true });
+});
+
 // ---------- Read aloud (Web Speech API) ----------
+function setReadingUI(reading) {
+  els.read.disabled = reading;
+  els.read.textContent = t(prefs.lang, reading ? 'reading' : 'readAloud');
+  els.stopRead.disabled = !reading;
+}
+
 function stopReading() {
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-  els.stopRead.disabled = true;
+  setReadingUI(false);
 }
 
 els.read.addEventListener('click', () => {
   if (!('speechSynthesis' in window)) {
-    els.message.textContent = 'Sorry, reading aloud is not available in this browser.';
+    els.message.textContent = t(prefs.lang, 'speechUnavailable');
     return;
   }
   window.speechSynthesis.cancel();
   const utter = new SpeechSynthesisUtterance(currentSpeechText);
   utter.rate = 0.92; // a little slower is easier to follow
-  utter.onend = () => (els.stopRead.disabled = true);
-  utter.onerror = () => (els.stopRead.disabled = true);
-  els.stopRead.disabled = false;
+  utter.lang = prefs.lang === 'zh' ? 'zh-CN' : 'en';
+  const voice = window.speechSynthesis
+    .getVoices()
+    .find((v) => v.lang && v.lang.toLowerCase().startsWith(prefs.lang === 'zh' ? 'zh' : 'en'));
+  if (voice) utter.voice = voice;
+  utter.onend = () => setReadingUI(false);
+  utter.onerror = () => setReadingUI(false);
+  setReadingUI(true);
   window.speechSynthesis.speak(utter);
 });
 els.stopRead.addEventListener('click', stopReading);
+
+// ---------- Init ----------
+applyPrefs();
+applyLang();

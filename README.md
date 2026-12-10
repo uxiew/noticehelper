@@ -39,12 +39,17 @@ database and no API key. A letter is never uploaded anywhere:
 
 ## Features
 
-- Paste text, or upload / photograph a letter (OCR with a paste fallback).
+- Paste text, or upload / photograph a letter (OCR with a paste fallback,
+  photo tips up front, clear progress state while reading).
 - Deterministic extraction of dates & deadlines, money amounts, phone
   numbers, reference/account numbers, and action sentences.
-- Plain-language summary card.
-- **Bigger text** toggle and **high contrast** mode; large tap targets;
-  works on phone-width screens.
+- Plain-language summary card with the action and deadline most prominent;
+  phone numbers are tap-to-call, reference numbers have a copy button,
+  and the summary can be printed for the fridge door or family.
+- **English / 中文 interface toggle** (interface and explanation templates;
+  letter OCR/extraction stays tuned for English letters), **bigger text**
+  toggle and **high contrast** mode — all remembered on the device.
+  Large tap targets; works on phone-width screens.
 - Two built-in sample letters (electricity bill, hospital appointment)
   so anyone can try it in one click.
 - Friendly error handling for empty or unreadable input.
@@ -73,6 +78,7 @@ Project layout:
 ```
 index.html          page structure and accessible markup
 src/main.js         UI wiring, OCR flow, read-aloud
+src/i18n.js         English / 中文 interface strings
 src/extract.js      rule-based extraction engine (pure, testable)
 src/samples.js      the two built-in sample letters
 src/style.css       accessibility-first styling
