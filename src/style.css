@@ -265,6 +265,19 @@ textarea {
 .summary-row.hero-when { background: var(--warm-soft); border-color: var(--warm-border); }
 .summary-row.hero-when dd { font-size: 1.45rem; font-weight: 800; }
 
+/* Chinese mode: generated Chinese action sentence leads, the letter's
+   own English words follow as a smaller quote. */
+.action-summary { margin: 0; }
+.original-quote {
+  margin-top: 0.75rem;
+  padding-top: 0.6rem;
+  border-top: 2px dashed var(--border);
+  font-size: 0.98rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+.original-quote-label { margin: 0 0 0.25rem; font-weight: 700; }
+
 .tel-link {
   color: var(--accent);
   font-weight: 800;

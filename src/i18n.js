@@ -1,9 +1,9 @@
 // Interface language strings (English / 中文).
 //
-// Only the interface chrome and the explanation templates are translated.
-// Letter OCR and extraction stay tuned for English letters either way —
-// the action sentences quoted from the letter itself remain in the
-// letter's own words.
+// Interface chrome and explanation templates are translated. Letter OCR
+// and extraction stay tuned for English letters either way; in Chinese
+// mode a Chinese action summary is generated from the extracted fields
+// and shown first, with the letter's own English words kept below it.
 
 export const STRINGS = {
   en: {
@@ -46,6 +46,7 @@ export const STRINGS = {
       'The box above is empty. Take a photo first, or paste the words from your letter, then tap “Explain this letter”.',
     garbledInput:
       'Hmm, we could not understand that. Please paste the words from the letter (a few lines is enough), or try one of the samples below.',
+    originalWords: 'The letter’s own words:',
     noAction:
       'No clear action found. This letter may be for information only — but if you are worried, call the number on the letter and ask.',
     noDate: 'No date found in this letter.',
@@ -104,6 +105,7 @@ export const STRINGS = {
     footer: 'NoticeHelper —— 帮每个人看懂官方信件。',
     emptyInput: '上面的框是空的。请先拍照，或者把信上的字粘贴进来，再点「帮我看懂这封信」。',
     garbledInput: '嗯，我们没看懂这段字。请把信上的字粘贴进来（几行就够），或者试试下面的示例。',
+    originalWords: '信里的原话（英文）：',
     noAction: '没找到明确要做的事。这封信可能只是通知你一声——如果不放心，打信上的电话问问。',
     noDate: '这封信里没找到日期。',
     otherDates: (dates) => `（信里还有其他日期：${dates}）`,

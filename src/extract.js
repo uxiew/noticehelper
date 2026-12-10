@@ -43,26 +43,31 @@ const DEADLINE_CUES = [
 
 const LETTER_TYPES = [
   {
+    id: 'bill',
     type: 'A bill you need to pay',
     typeZh: '一张要付款的账单',
     keys: ['bill', 'invoice', 'amount due', 'outstanding balance', 'payment due', 'utility', 'electricity', 'water bill', 'gas bill', 'phone bill']
   },
   {
+    id: 'appointment',
     type: 'A hospital or clinic appointment letter',
     typeZh: '一封医院或诊所的预约信',
     keys: ['appointment', 'hospital', 'clinic', 'doctor', 'consultation', 'outpatient', 'medical']
   },
   {
+    id: 'government',
     type: 'A government notice',
     typeZh: '一封政府通知',
     keys: ['government', 'ministry', 'department of', 'municipal', 'council', 'tax', 'revenue', 'immigration', 'social security']
   },
   {
+    id: 'bank',
     type: 'A bank or insurance letter',
     typeZh: '一封银行或保险的信',
     keys: ['bank', 'insurance', 'policy', 'premium', 'loan', 'mortgage', 'credit card']
   },
   {
+    id: 'housing',
     type: 'A letter from your housing provider',
     typeZh: '一封住房方面的信',
     keys: ['rent', 'landlord', 'housing', 'tenancy', 'lease', 'estate']
@@ -119,17 +124,23 @@ function classifyLetter(text, lang = 'en') {
       best = entry;
     }
   }
-  if (best) return lang === 'zh' ? best.typeZh : best.type;
+  if (best) return { id: best.id, label: lang === 'zh' ? best.typeZh : best.type };
   // Fall back to the first non-empty line as the sender/subject.
   const firstLine = text.split('\n').map((l) => l.trim()).find((l) => l.length > 3);
   if (lang === 'zh') {
-    return firstLine
-      ? `一封信，开头写着：“${firstLine.slice(0, 80)}”`
-      : '一封官方信件';
+    return {
+      id: 'other',
+      label: firstLine
+        ? `一封信，开头写着：“${firstLine.slice(0, 80)}”`
+        : '一封官方信件'
+    };
   }
-  return firstLine
-    ? `A letter that starts with: “${firstLine.slice(0, 80)}”`
-    : 'An official letter';
+  return {
+    id: 'other',
+    label: firstLine
+      ? `A letter that starts with: “${firstLine.slice(0, 80)}”`
+      : 'An official letter'
+  };
 }
 
 function findDeadline(text, dates) {
@@ -207,8 +218,10 @@ export function extractSummary(rawText, lang = 'en') {
   const actions = findActions(text);
   const deadline = findDeadline(text, uniqueDates);
 
+  const classified = classifyLetter(text, lang);
   return {
-    what: classifyLetter(text, lang),
+    what: classified.label,
+    typeId: classified.id,
     actions,
     deadline,
     allDates: uniqueDates,
@@ -218,16 +231,136 @@ export function extractSummary(rawText, lang = 'en') {
   };
 }
 
+
+const MONTH_NUMBERS = {
+  january: 1, jan: 1, february: 2, feb: 2, march: 3, mar: 3,
+  april: 4, apr: 4, may: 5, june: 6, jun: 6, july: 7, jul: 7,
+  august: 8, aug: 8, september: 9, sep: 9, sept: 9,
+  october: 10, oct: 10, november: 11, nov: 11, december: 12, dec: 12
+};
+
+/** Parse a date string the extractor found. Returns {y, m, d} or null. */
+export function parseLetterDate(value) {
+  if (!value) return null;
+  const text = String(value).trim();
+  let m = text.match(/^(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+)\s+(\d{4})$/);
+  if (m && MONTH_NUMBERS[m[2].toLowerCase()]) {
+    return validDate(+m[3], MONTH_NUMBERS[m[2].toLowerCase()], +m[1]);
+  }
+  m = text.match(/^([A-Za-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$/);
+  if (m && MONTH_NUMBERS[m[1].toLowerCase()]) {
+    return validDate(+m[3], MONTH_NUMBERS[m[1].toLowerCase()], +m[2]);
+  }
+  m = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return validDate(+m[1], +m[2], +m[3]);
+  m = text.match(/^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})$/);
+  if (m) {
+    let [, a, b, y] = m.map(Number);
+    if (y < 100) y += 2000;
+    // Singapore writes day/month/year; only swap when the first number
+    // cannot be a day or the second cannot be a month.
+    const [d, mo] = a > 12 || b <= 12 ? [a, b] : [b, a];
+    return validDate(y, mo, d);
+  }
+  return null;
+}
+
+function validDate(y, m, d) {
+  if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d
+    ? { y, m, d }
+    : null;
+}
+
+/** "20 December 2026" -> "2026年12月20日"; null when unparseable. */
+export function formatZhDate(value) {
+  const parsed = parseLetterDate(value);
+  return parsed ? `${parsed.y}年${parsed.m}月${parsed.d}日` : null;
+}
+
+function pickAmount(summary) {
+  // Prefer an amount named in a "pay" sentence; otherwise the first
+  // non-zero amount (letters often also mention S$0.00 balances/fees).
+  for (const action of summary.actions || []) {
+    if (/\bpay\b/i.test(action)) {
+      const found = findAll(action, MONEY_PATTERN);
+      if (found.length) return found[0];
+    }
+  }
+  return (summary.money || []).find(
+    (v) => parseFloat(v.replace(/[^0-9.]/g, '')) > 0
+  ) || (summary.money || [])[0] || null;
+}
+
+/**
+ * One plain Chinese action sentence built from the extracted fields, so
+ * Chinese mode leads with something a Chinese-speaking senior can act on
+ * instead of only quoting the letter's English. Returns null when there
+ * is nothing concrete to say.
+ */
+export function zhActionSummary(summary) {
+  if (!summary) return null;
+  const date = formatZhDate(summary.deadline) || summary.deadline || null;
+  const amount = pickAmount(summary);
+  const phone = (summary.phones || [])[0] || null;
+  const callHint = phone ? `如有疑问，请打 ${phone}。` : '';
+
+  switch (summary.typeId) {
+    case 'bill': {
+      let line;
+      if (date && amount) line = `请在${date}之前支付 ${amount}。`;
+      else if (amount) line = `请支付 ${amount}。`;
+      else if (date) line = `请在${date}之前付款。`;
+      else line = '请按信里的说明付款。';
+      return line + callHint;
+    }
+    case 'appointment': {
+      const line = date ? `请在${date}去赴约。` : '请按信里的日期去赴约。';
+      return line + (phone ? `如果不能去，请打 ${phone} 改期。` : '');
+    }
+    case 'government': {
+      const line = date
+        ? `请在${date}之前处理这封政府通知。`
+        : '请处理这封政府通知。';
+      return line + callHint;
+    }
+    case 'bank':
+    case 'housing': {
+      const subject = summary.typeId === 'bank' ? '这封银行或保险的信' : '这封住房方面的信';
+      const bits = [];
+      if (date) bits.push(`重要日期是${date}`);
+      if (amount) bits.push(`涉及金额 ${amount}`);
+      const line = bits.length
+        ? `请留意${subject}：${bits.join('，')}。`
+        : `请仔细看${subject}。`;
+      return line + callHint;
+    }
+    default: {
+      if (date && amount) return `请在${date}之前处理，涉及金额 ${amount}。` + callHint;
+      if (date) return `请在${date}之前处理这封信。` + callHint;
+      if (amount) return `这封信涉及金额 ${amount}，请按信里的说明处理。` + callHint;
+      if (phone) return `如需处理这封信，请打 ${phone}。`;
+      return (summary.actions || []).length ? '请照下面信里的原话去做。' : null;
+    }
+  }
+}
+
 /** Build the exact plain-language text that is shown and read aloud. */
 export function summaryToSpeech(summary, lang = 'en') {
   if (lang === 'zh') {
     const parts = [`这封信是：${summary.what}。`];
-    if (summary.actions.length) {
+    const zhAction = zhActionSummary(summary);
+    if (zhAction) {
+      parts.push(`你要做的事：${zhAction}`);
+    } else if (summary.actions.length) {
       parts.push(`你要做的事：${summary.actions.join(' ')}`);
     } else {
       parts.push('我们没找到明确要做的事，你可能什么都不用做。');
     }
-    if (summary.deadline) parts.push(`重要的日期是 ${summary.deadline}。`);
+    if (summary.deadline) {
+      parts.push(`重要的日期是 ${formatZhDate(summary.deadline) || summary.deadline}。`);
+    }
     if (summary.money.length) parts.push(`提到的钱：${summary.money.join('、')}。`);
     if (summary.phones.length) parts.push(`可以打这个电话：${summary.phones.join('、')}。`);
     if (summary.references.length) parts.push(`你的参考号码是 ${summary.references.join('、')}，打电话时记得报这个号码。`);

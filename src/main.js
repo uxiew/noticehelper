@@ -1,5 +1,5 @@
 import './style.css';
-import { extractSummary, summaryToSpeech } from './extract.js';
+import { extractSummary, summaryToSpeech, zhActionSummary, formatZhDate } from './extract.js';
 import { SAMPLE_BILL, SAMPLE_HOSPITAL } from './samples.js';
 import { t, applyStaticStrings } from './i18n.js';
 
@@ -223,27 +223,55 @@ function explain() {
 function renderResult(raw, summary, { scroll }) {
   els.what.textContent = summary.what;
 
-  if (summary.actions.length) {
+  const zhAction = prefs.lang === 'zh' ? zhActionSummary(summary) : null;
+  if (zhAction || summary.actions.length) {
     els.do.innerHTML = '';
-    const ul = document.createElement('ul');
-    for (const a of summary.actions) {
-      const li = document.createElement('li');
-      li.textContent = a;
-      ul.appendChild(li);
+    if (zhAction) {
+      // Chinese mode leads with a Chinese action sentence built from the
+      // extracted fields; the letter's English words stay below as a
+      // smaller quote for whoever helps check the details.
+      const lead = document.createElement('p');
+      lead.className = 'action-summary';
+      lead.textContent = zhAction;
+      els.do.appendChild(lead);
     }
-    els.do.appendChild(ul);
+    if (summary.actions.length) {
+      const list = document.createElement('ul');
+      for (const a of summary.actions) {
+        const li = document.createElement('li');
+        li.textContent = a;
+        list.appendChild(li);
+      }
+      if (zhAction) {
+        const quote = document.createElement('div');
+        quote.className = 'original-quote';
+        const label = document.createElement('p');
+        label.className = 'original-quote-label';
+        label.textContent = t(prefs.lang, 'originalWords');
+        quote.appendChild(label);
+        quote.appendChild(list);
+        els.do.appendChild(quote);
+      } else {
+        els.do.appendChild(list);
+      }
+    }
   } else {
     els.do.textContent = t(prefs.lang, 'noAction');
   }
 
   if (summary.deadline) {
+    const showDate = (d) =>
+      prefs.lang === 'zh' ? formatZhDate(d) || d : d;
     const extra =
       summary.allDates.length > 1
         ? t(prefs.lang, 'otherDates')(
-            summary.allDates.filter((d) => d !== summary.deadline).join(', ')
+            summary.allDates
+              .filter((d) => d !== summary.deadline)
+              .map(showDate)
+              .join(prefs.lang === 'zh' ? '、' : ', ')
           )
         : '';
-    els.when.textContent = summary.deadline + extra;
+    els.when.textContent = showDate(summary.deadline) + extra;
   } else {
     els.when.textContent = t(prefs.lang, 'noDate');
   }
