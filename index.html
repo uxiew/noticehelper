@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NoticeHelper — Understand your letter</title>
+    <meta name="description" content="NoticeHelper explains official letters in plain, big, friendly language. Free, private, works in your browser." />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✉️</span>
+        <div>
+          <h1>NoticeHelper</h1>
+          <p class="tagline">We explain official letters in plain words.</p>
+        </div>
+      </div>
+      <div class="display-controls" role="group" aria-label="Display options">
+        <button id="btn-large-text" class="toggle-btn" aria-pressed="false" type="button">🔠 Bigger text</button>
+        <button id="btn-contrast" class="toggle-btn" aria-pressed="false" type="button">◐ High contrast</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="card" aria-labelledby="step1-heading">
+        <h2 id="step1-heading"><span class="step-num">1</span> Show us your letter</h2>
+        <p class="hint">Pick one way — whichever is easiest for you:</p>
+
+        <div class="sample-row">
+          <p class="sample-label">No letter handy? Try a sample:</p>
+          <button id="btn-sample-bill" class="sample-btn" type="button">📄 Sample: Electricity bill</button>
+          <button id="btn-sample-hospital" class="sample-btn" type="button">🏥 Sample: Hospital appointment</button>
+        </div>
+
+        <label class="field-label" for="letter-photo">Take or upload a photo of the letter</label>
+        <input id="letter-photo" type="file" accept="image/*" />
+        <p id="ocr-status" class="status" role="status" aria-live="polite"></p>
+
+        <label class="field-label" for="letter-text">…or paste / type the letter text here</label>
+        <textarea id="letter-text" rows="9" placeholder="Paste the words from your letter here…"></textarea>
+
+        <button id="btn-explain" class="primary-btn" type="button">✅ Explain this letter</button>
+        <p id="input-message" class="message" role="alert"></p>
+      </section>
+
+      <section id="result-section" class="card result" aria-labelledby="step2-heading" hidden>
+        <h2 id="step2-heading"><span class="step-num">2</span> Here is what it means</h2>
+
+        <div class="read-row">
+          <button id="btn-read" class="primary-btn read-btn" type="button">🔊 Read it aloud</button>
+          <button id="btn-stop-read" class="toggle-btn" type="button" disabled>⏹ Stop</button>
+        </div>
+
+        <dl class="summary">
+          <div class="summary-row">
+            <dt>📬 What this letter is</dt>
+            <dd id="sum-what">—</dd>
+          </div>
+          <div class="summary-row">
+            <dt>✔️ What you must do</dt>
+            <dd id="sum-do">—</dd>
+          </div>
+          <div class="summary-row">
+            <dt>📅 By when</dt>
+            <dd id="sum-when">—</dd>
+          </div>
+          <div class="summary-row">
+            <dt>💰 How much</dt>
+            <dd id="sum-money">—</dd>
+          </div>
+          <div class="summary-row">
+            <dt>📞 Who to call</dt>
+            <dd id="sum-call">—</dd>
+          </div>
+          <div class="summary-row">
+            <dt>🔖 Reference number</dt>
+            <dd id="sum-ref">—</dd>
+          </div>
+        </dl>
+
+        <details class="original-box">
+          <summary>See the letter text we used</summary>
+          <pre id="original-text"></pre>
+        </details>
+      </section>
+
+      <section class="card privacy-note">
+        <h2>🔒 Your letter stays private</h2>
+        <p>NoticeHelper works entirely inside your phone or computer. Your letter is <strong>never sent anywhere</strong> — there is no account, no sign-up, and no cost.</p>
+      </section>
+    </main>
+
+    <footer>
+      <p>NoticeHelper — built to help everyone understand official letters.</p>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
