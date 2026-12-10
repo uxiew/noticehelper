@@ -38,20 +38,64 @@ els.contrast.addEventListener('click', () => {
 
 // ---------- Samples ----------
 $('btn-sample-bill').addEventListener('click', () => {
+  els.ocrStatus.textContent = '';
   els.text.value = SAMPLE_BILL;
   explain();
 });
 $('btn-sample-hospital').addEventListener('click', () => {
+  els.ocrStatus.textContent = '';
   els.text.value = SAMPLE_HOSPITAL;
   explain();
 });
 
 // ---------- OCR (photo of a letter) ----------
 // tesseract.js is loaded lazily so the paste-text path never depends on it.
+//
+// The self-hosted OCR assets total ~11 MB. Downloading them only when the
+// first photo is chosen made that first read appear to hang for minutes on
+// a slow connection, so warm the browser cache in the background once the
+// page has loaded and the browser is idle. This never blocks the UI, and
+// the paste/sample paths work whether or not the prefetch has finished.
+const OCR_ASSETS = [
+  'ocr/worker.min.js',
+  'ocr/tesseract-core-simd-lstm.wasm.js',
+  'ocr/tesseract-core-lstm.wasm.js',
+  'ocr/eng.traineddata.gz',
+];
+let ocrPrefetchDone = false;
+let ocrUsedBefore = false;
+
+function prefetchOcrAssets() {
+  Promise.all(
+    OCR_ASSETS.map((asset) =>
+      fetch(asset)
+        .then((res) => res.blob())
+        .catch(() => null)
+    )
+  ).then(() => {
+    ocrPrefetchDone = true;
+  });
+}
+
+if ('requestIdleCallback' in window) {
+  window.requestIdleCallback(prefetchOcrAssets, { timeout: 5000 });
+} else if (document.readyState === 'complete') {
+  setTimeout(prefetchOcrAssets, 1000);
+} else {
+  window.addEventListener('load', () => setTimeout(prefetchOcrAssets, 1000));
+}
+
 els.photo.addEventListener('change', async () => {
   const file = els.photo.files && els.photo.files[0];
-  if (!file) return;
-  els.ocrStatus.textContent = 'Reading your photo… this can take up to a minute. Please wait.';
+  if (!file) {
+    els.ocrStatus.textContent = '';
+    return;
+  }
+  els.ocrStatus.textContent =
+    !ocrUsedBefore && !ocrPrefetchDone
+      ? 'Reading your photo… The first photo takes longer while the reading engine downloads. Please keep this page open and wait — on a slow connection this can take a few minutes.'
+      : 'Reading your photo… this can take up to a minute. Please wait.';
+  ocrUsedBefore = true;
   try {
     const { createWorker } = await import('tesseract.js');
     // OCR assets are self-hosted under ocr/ (copied into public/ocr/

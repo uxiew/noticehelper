@@ -93,7 +93,7 @@ every push to `main` triggers a build and deploy.
 - Build output directory: `dist`
 - No environment variables, no backend, no API keys.
 
-The live URL will be added here once the Amplify app is connected.
+Live at **https://noticehelper.amplify.app/**
 
 ## Known limitations (v1)
 
